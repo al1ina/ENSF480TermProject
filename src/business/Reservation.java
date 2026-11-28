@@ -1,6 +1,5 @@
 package src.business;
 import java.time.LocalDate;
-import java.util.*;
 
 public class Reservation{
     //subject to add or remove an observer object
@@ -30,8 +29,15 @@ public class Reservation{
         this.reservationDate = reservationDate;
         this.price = price;
     }
-    public void generateConfirmation() {
-        
+    public String generateConfirmation() {
+        return String.format(
+                java.util.Locale.ROOT,
+                "Booking Confirmation%nReservation ID: %d%nFlight ID: %d%nReservation Date: %s%nStatus: %s%nPrice: %.2f",
+                reservationId,
+                flightId,
+                reservationDate,
+                status ? "Confirmed" : "Not confirmed",
+                price);
     }
 
     //getters
