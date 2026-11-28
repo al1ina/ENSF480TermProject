@@ -19,7 +19,10 @@ public class Reservation{
     public void confirm(Reservation reservation) {
         status = true;
     }
-    public void cancel(Reservation reservation) {
+    public void cancel() {
+        if (!LocalDate.now().isBefore(reservationDate.minusDays(2))) {
+            throw new IllegalStateException("Reservations cannot be cancelled within 48 hours of the reservation date.");
+        }
         status = false;
     }
     public void modify(int flightId, LocalDate reservationDate, double price) {
@@ -28,7 +31,7 @@ public class Reservation{
         this.price = price;
     }
     public void generateConfirmation() {
-        //still to implement
+        
     }
 
     //getters
