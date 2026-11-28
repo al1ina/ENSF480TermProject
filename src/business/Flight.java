@@ -1,5 +1,4 @@
 package src.business;
-import java.sql.Time;
 import java.time.LocalDate;
 
 public class Flight {
@@ -13,12 +12,17 @@ public class Flight {
     private String time;
 
     public Flight(int flightId, String airline, String origin, String destination, LocalDate date, String time) {
+        this(flightId, airline, origin, destination, date, time, 0);
+    }
+
+    public Flight(int flightId, String airline, String origin, String destination, LocalDate date, String time, int availableSeats) {
         this.flightId = flightId;
         this.airline = airline;
         this.origin = origin;
         this.destination = destination;
         this.date = date;
         this.time = time;
+        this.availableSeats = availableSeats;
     }
     public int getAvaliableSeats() {
         return availableSeats;
@@ -43,6 +47,19 @@ public class Flight {
     }
     public String getTime() {
         return time;
+    }
+
+    public void releaseSeat() {
+        availableSeats++;
+    }
+    public boolean hasAvailableSeats() {
+        return availableSeats > 0;
+    }
+    public void reserveSeat() {
+        if (!hasAvailableSeats()) {
+            throw new IllegalStateException("Flight is full");
+        }
+        availableSeats--;
     }
 
 }

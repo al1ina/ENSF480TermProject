@@ -24,14 +24,14 @@ public class ReservationController{
         notifyObservers("CANCELLED", reservation);
     }
     public void modifyReservation(Reservation reservation, Flight oldFlight, Flight newFlight){
-        if (!newFlight.hasAvaliableSeats()){
+        if (!newFlight.hasAvailableSeats()) {
             throw new IllegalStateException("Flight is full");
         }
 
         oldFlight.releaseSeat();
         newFlight.reserveSeat();
 
-        reservation.modify(newFlight.getFlightId());
+        reservation.modify(newFlight.getFlightId(), newFlight.getDate(), newFlight.getPrice());
         notifyObservers("MODIFIED", reservation);
     }
 }
