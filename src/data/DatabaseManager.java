@@ -12,7 +12,7 @@ public class DatabaseManager {
 
     private DatabaseManager() {}
 
-    public static DatabaseManager getInstance() {
+    public static synchronized DatabaseManager getInstance() {
         if(instance == null) {
             instance = new DatabaseManager();
         }
@@ -21,7 +21,10 @@ public class DatabaseManager {
     public Connection getConnection() throws SQLException {
         Connection c = DriverManager.getConnection(url);
         try (Statement s = c.createStatement()) {
-            // s.execute
+            s.execute("PRAGMA foreign_keys = ON");
+        } catch (SQLException e) {
+            c.close();
+            throw e;
         }
         return c;
     }

@@ -9,20 +9,23 @@ import src.data.UserData;
 public class PromotionController {
     private PromotionNewsData promotionNewsData;
     private UserData userData;
-    private String lastDistributedMonth;
 
     public PromotionController() {
         promotionNewsData = new PromotionNewsData();
         userData = new UserData();
-        lastDistributedMonth = null;
     }
 
     public void checkMonthlyPromotion() {
-        if (!checkDate()) {
+        checkMonthlyPromotion(LocalDate.now());
+    }
+
+    public void checkMonthlyPromotion(LocalDate today) {
+
+        String month = YearMonth.from(today).toString();
+
+        if (!checkDate(today, month)) {
             return;
         }
-
-        String month = YearMonth.now().toString();
 
         List<PromotionNews> promotions = promotionNewsData.getPromotionNews(month);
 
@@ -39,16 +42,15 @@ public class PromotionController {
             }
         }
 
-        recordDistribution();
+        recordDistribution(month);
     }
 
-    private boolean checkDate() {
-        String month = YearMonth.now().toString();
-        return LocalDate.now().getDayOfMonth() == 1 && !month.equals(lastDistributedMonth);
+    private boolean checkDate(LocalDate today, String month) {
+        return today.getDayOfMonth() == 1 && !promotionNewsData.hasBeenDistributed(month);
     }
 
-    private void recordDistribution() {
-        lastDistributedMonth = YearMonth.now().toString();
+    private void recordDistribution(String month) {
+        promotionNewsData.recordDistribution(month);
     }
 
     private void endDistribution() {

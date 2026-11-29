@@ -1,21 +1,21 @@
 package src.business;
-import java.util.ArrayList;
 import java.util.List;
+import src.data.PromotionNewsData;
 
 public class Customer extends User {
     private int passportNumber;
-    private List<PromotionNews> promotions = new ArrayList<>();
+    private PromotionNewsData promotionNewsData = new PromotionNewsData();
    
     public Customer(int userId, String name, String password) {
         super(userId, name, password);
     }
 
     public void receivePromotion(PromotionNews news) {
-        promotions.add(news);
+        promotionNewsData.saveCustomerPromotion(getUserId(), news.getPromotionId());
     }
 
     public List<PromotionNews> getPromotions() {
-        return new ArrayList<>(promotions);
+        return promotionNewsData.getCustomerPromotions(getUserId());
     }
     
 }
