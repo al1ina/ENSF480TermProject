@@ -184,4 +184,60 @@ public class FlightData {
             throw new RuntimeException("Could not modify flight: " + e.getMessage(), e);
         }
     }
+
+
+    // Retrieve a specific flight using its database ID
+    public Flight findFlightById(int flightId)
+            throws SQLException {
+
+        try (Connection conn =
+                DatabaseManager.getInstance().getConnection()) {
+
+            return findFlightById(conn, flightId);
+        }
+    }
+
+    // Retrieve a flight within an existing transaction
+    public Flight findFlightById(Connection conn, int flightId)
+            throws SQLException {
+
+        String sql = """
+            SELECT f.*,
+                (
+                    SELECT COUNT(*)
+                    FROM SEATS s
+                    WHERE s.flight_id = f.flight_id
+                    AND s.is_available = 1
+                ) AS available_seats
+            FROM FLIGHTS f
+            WHERE f.flight_id = ?
+            """;
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, flightId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+                    return new Flight(
+                        rs.getInt("flight_id"),
+                        rs.getString("flight_number"),
+                        rs.getString("airline"),
+                        rs.getString("origin"),
+                        rs.getString("destination"),
+                        LocalDate.parse(rs.getString("date")),
+                        rs.getString("time"),
+                        rs.getDouble("price"),
+                        rs.getInt("available_seats")
+                    );
+                }
+            }
+        }
+
+        throw new SQLException(
+            "Flight not found: " + flightId
+        );
+    }
+
 }

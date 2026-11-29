@@ -1,55 +1,166 @@
+
 package src.presentation;
 
-import java.util.*;
+import java.sql.SQLException;
+import java.util.List;
 
+import src.business.Customer;
 import src.business.Flight;
+import src.business.FlightAgent;
+import src.business.Payment;
 import src.business.Reservation;
 import src.business.ReservationController;
 import src.business.User;
 
-
 public class Session {
+
     private User currentUser;
-    private final ReservationController reservationController = new ReservationController();
-    private final Map<String, List<Reservation>> reservationsByUser = new HashMap<>();
-    private final Map<Integer, Flight> flightsById = new HashMap<>();
-    private int nextReservationId = 1;
-    private int nextPaymentId = 1;
 
-    public User getCurrentUser() { return currentUser; }
-    public void setCurrentUser(User user) { this.currentUser = user; }
-    public ReservationController getReservationController() { return reservationController; }
-    public int nextPaymentId() { return nextPaymentId++; }
+    private final ReservationController reservationController =
+        new ReservationController();
 
-    public Reservation book(Flight flight) {
-        Reservation r = new Reservation(nextReservationId++, flight.getDate(), false, flight.getPrice());
-        reservationController.bookReservation(r, flight);           // reserves seat + confirms
-        reservationsByUser.computeIfAbsent(currentUser.getName(), k -> new ArrayList<>()).add(r);
-        flightsById.put(flight.getFlightId(), flight);
-        return r;
+    public User getCurrentUser() {
+        return currentUser;
     }
 
-    public void cancel(Reservation r) {
-        reservationController.cancelReservation(r, getFlight(r));
+    public void setCurrentUser(User user) {
+        this.currentUser = user;
     }
 
-    public void modify(Reservation r, Flight newFlight) {
-        reservationController.modifyReservation(r, getFlight(r), newFlight);
-        flightsById.put(newFlight.getFlightId(), newFlight);
+    public ReservationController getReservationController() {
+        return reservationController;
     }
 
-    public Flight getFlight(Reservation r) {
-        return flightsById.get(r.getFlightId());
+    // Book a flight with a selected seat and completed payment
+    public Reservation book(Flight flight,
+                            int seatNumber,
+                            Payment payment) {
+
+        if (!(currentUser instanceof Customer)) {
+            throw new IllegalStateException(
+                "Only customers can book flights through this interface."
+            );
+        }
+
+        try {
+            return reservationController.bookReservation(
+                (Customer) currentUser,
+                flight,
+                seatNumber,
+                payment
+            );
+
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                "Booking failed: " + e.getMessage(), e
+            );
+        }
     }
 
+    // Cancel an existing reservation
+    public void cancel(Reservation reservation) {
+
+        try {
+            reservationController.cancelReservation(
+                currentUser,
+                reservation.getReservationId()
+            );
+
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                "Cancellation failed: " + e.getMessage(), e
+            );
+        }
+    }
+
+    // Modify an existing reservation
+    public void modify(Reservation reservation,
+                       Flight newFlight,
+                       int newSeatNumber) {
+
+        try {
+            reservationController.modifyReservation(
+                currentUser,
+                reservation.getReservationId(),
+                newFlight,
+                newSeatNumber
+            );
+
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                "Modification failed: " + e.getMessage(), e
+            );
+        }
+    }
+
+    // Retrieve the flight associated with a reservation
+    public Flight getFlight(Reservation reservation) {
+
+        try {
+            return reservationController.getFlight(
+                reservation.getFlightId()
+            );
+
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                "Could not retrieve flight: " + e.getMessage(), e
+            );
+        }
+    }
+
+    // Retrieve reservations belonging to the current customer
     public List<Reservation> getMyReservations() {
-        return new ArrayList<>(reservationsByUser.getOrDefault(currentUser.getName(), List.of()));
+
+        if (!(currentUser instanceof Customer)) {
+            return List.of();
+        }
+
+        try {
+            return reservationController.getCustomerReservations(
+                currentUser.getUserId()
+            );
+
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                "Could not retrieve reservations: "
+                    + e.getMessage(), e
+            );
+        }
     }
 
+    // Retrieve all reservations for a flight agent
     public List<Reservation> getAllReservations() {
-        List<Reservation> all = new ArrayList<>();
-        reservationsByUser.values().forEach(all::addAll);
-        all.sort(Comparator.comparingInt(Reservation::getReservationId));
-        return all;
+
+        if (!(currentUser instanceof FlightAgent)) {
+            throw new IllegalStateException(
+                "Only flight agents can view all reservations."
+            );
+        }
+
+        try {
+            return reservationController.getAllReservations();
+
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                "Could not retrieve reservations: "
+                    + e.getMessage(), e
+            );
+        }
+    }
+
+    // Retrieve available seats for a selected flight
+    public List<Integer> getAvailableSeats(Flight flight) {
+
+        try {
+            return reservationController.getAvailableSeats(
+                flight.getFlightId()
+            );
+
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                "Could not retrieve available seats: "
+                    + e.getMessage(), e
+            );
+        }
     }
 }
