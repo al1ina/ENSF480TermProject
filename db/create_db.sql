@@ -58,3 +58,15 @@ CREATE TABLE MONTHLYPROMOTIONS (
   details           VARCHAR(255)        NOT NULL,
   month             VARCHAR(100)        NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS CUSTOMER_PROMOTIONS (
+  customer_id       INTEGER             NOT NULL,
+  promotion_id      INTEGER             NOT NULL,
+  PRIMARY KEY (customer_id, promotion_id),
+  FOREIGN KEY (customer_id) REFERENCES USERS(user_id),
+  FOREIGN KEY (promotion_id) REFERENCES MONTHLYPROMOTIONS(promotion_id)
+);
+
+CREATE TABLE IF NOT EXISTS PROMOTION_DISTRIBUTION (
+  month             VARCHAR(100)        PRIMARY KEY NOT NULL
+);
