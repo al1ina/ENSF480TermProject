@@ -29,7 +29,7 @@ public class SystemTimer {
             } catch (RuntimeException e) {
                 System.err.println("Monthly promotion distribution failed: " + e.getMessage());
             }
-        }, 0, 1, TimeUnit.MINUTES);
+        }, 0, 1, TimeUnit.HOURS);
 
         started = true;
     }
