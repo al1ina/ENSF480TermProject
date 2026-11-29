@@ -9,33 +9,76 @@ import java.util.ArrayList;
 import java.util.List;
 
 import src.business.Flight;
+import src.business.SearchCriteria;
 
 public class FlightData {
-    public List<Flight> findFlights(String origin, String destination, LocalDate date, String airline) throws SQLException {
+    public List<Flight> findFlights(SearchCriteria criteria)
+            throws SQLException {
+
+        return findFlights(
+            criteria.getOrigin(),
+            criteria.getDestination(),
+            criteria.getDate(),
+            criteria.getAirline()
+        );
+    }
+
+    public List<Flight> findFlights(String origin,
+                                    String destination,
+                                    LocalDate date,
+                                    String airline)
+            throws SQLException {
+
         List<Flight> results = new ArrayList<>();
-        String sql =
-        """
-        SELECT * FROM FLIGHTS WHERE origin = ? AND destination = ?
-        AND flight_date = ? AND (? IS NULL OR airline = ?)
-        """;
-        try(Connection conn = DatabaseManager.getInstance().getConnection();
-        PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        String sql = """
+            SELECT f.*,
+                (SELECT COUNT(*)
+                FROM SEATS s
+                WHERE s.flight_id = f.flight_id
+                AND s.is_available = 1) AS available_seats
+            FROM FLIGHTS f
+            WHERE LOWER(f.origin) = LOWER(?)
+            AND LOWER(f.destination) = LOWER(?)
+            AND f.date = ?
+            AND (? IS NULL OR LOWER(f.airline) = LOWER(?))
+            """;
+
+        try (Connection conn =
+                DatabaseManager.getInstance().getConnection();
+
+            PreparedStatement ps =
+                conn.prepareStatement(sql)) {
+
             ps.setString(1, origin);
             ps.setString(2, destination);
             ps.setString(3, date.toString());
             ps.setString(4, airline);
             ps.setString(5, airline);
+
             try (ResultSet rs = ps.executeQuery()) {
+
                 while (rs.next()) {
-                    Flight flight = new Flight(rs.getInt("flight_id"), rs.getString("airline"), rs.getString("origin"), rs.getString("destination"), rs.getDate("flight_date").toLocalDate(), rs.getString("time"));
+                    Flight flight = new Flight(
+                        rs.getInt("flight_id"),
+                        rs.getString("flight_number"),
+                        rs.getString("airline"),
+                        rs.getString("origin"),
+                        rs.getString("destination"),
+                        LocalDate.parse(rs.getString("date")),
+                        rs.getString("time"),
+                        rs.getDouble("price"),
+                        rs.getInt("available_seats")
+                    );
+
                     results.add(flight);
                 }
             }
-        } catch (SQLException e) {
-            throw new RuntimeException("Flight search failed", e);
         }
+
         return results;
     }
+    
     public void addFlight(Flight flight) {
         int flight_number = flight.getFlightId();
         String airline = flight.getAirline();
