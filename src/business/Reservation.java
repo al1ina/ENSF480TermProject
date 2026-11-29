@@ -8,6 +8,23 @@ public class Reservation{
     private LocalDate reservationDate;
     private boolean status;
     private double price;
+    
+    //getters
+    public int getReservationId(){
+        return reservationId;
+    }
+    public int getFlightId(){
+        return  flightId;
+    }
+    public LocalDate getReservationDate(){
+        return reservationDate;
+    }
+    public boolean getStatus(){
+        return status;
+    }
+    public double getPrice(){
+        return price;
+    }
 
     public Reservation(int reservationId, LocalDate reservationDate, boolean status, double price) {
         this.reservationId = reservationId;
@@ -40,20 +57,4 @@ public class Reservation{
                 price);
     }
 
-    //getters
-    public int getReservationId(){
-        return reservationId;
-    }
-    public int getFlightId(){
-        return  flightId;
-    }
-    public LocalDate getReservationDate(){
-        return reservationDate;
-    }
-    public boolean getStatus(){
-        return status;
-    }
-    public double getPrice(){
-        return price;
-    }
 }
