@@ -1,0 +1,35 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "MainFrame",
+            "request": "launch",
+            "mainClass": "src.presentation.MainFrame",
+            "projectName": "TermProject_c60159d7"
+        },
+        {
+            "type": "java",
+            "name": "Main",
+            "request": "launch",
+            "mainClass": "src.business.Main",
+            "projectName": "TermProject_c60159d7"
+        },
+        {
+            "type": "java",
+            "name": "FlightSearchTest",
+            "request": "launch",
+            "mainClass": "src.business.FlightSearchTest",
+            "projectName": "TermProject_c60159d7"
+        },
+        {
+            "cwd": "${workspaceFolder}",
+            "executable": "./bin/executable.elf",
+            "name": "Debug with PyOCD",
+            "request": "launch",
+            "type": "cortex-debug",
+            "runToEntryPoint": "main",
+            "showDevDebugOutput": "none",
+            "servertype": "pyocd"
+        }
+    ]
+}

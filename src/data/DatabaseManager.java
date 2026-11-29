@@ -5,7 +5,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-//singleton!!
+
 public class DatabaseManager {
     private static DatabaseManager instance;
     private final String url = "jdbc:sqlite:flightManagmentSystem.db";
