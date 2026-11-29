@@ -16,15 +16,24 @@ public class User {
         // User user = userData.findByEmail(email.trim().toLowerCase()).filter(password == password)
 
     }
+    
     public void logout() {
         
     }
+    
     public void getRole() {
 
     }
+    
+    public int getUserId() {
+    return userId;
+    
+    }
+    
     public String getName() {
         return name;
     }
+    
     public String getPassword() {
         return password;
     }
