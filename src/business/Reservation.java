@@ -15,7 +15,7 @@ public class Reservation{
         this.status = status;
         this.price = price;
     }
-    public void confirm(Reservation reservation) {
+    public void confirm() {
         status = true;
     }
     public void cancel() {
