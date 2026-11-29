@@ -6,7 +6,7 @@ import src.data.FlightData;
 
 
 public class SystemAdministrator extends User{
-    private FlightData flightData;
+    private FlightData flightData = new FlightData();
     public SystemAdministrator(int userId, String name, String password) {
         super(userId, name, password);
     }

@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.sql.Statement;
 
 import src.business.Flight;
 import src.business.SearchCriteria;
@@ -80,29 +81,64 @@ public class FlightData {
     }
     
     public void addFlight(Flight flight) {
-        int flight_number = flight.getFlightId();
-        String airline = flight.getAirline();
-        String destination = flight.getDestination();
-        String origin = flight.getOrigin();
-        String date = flight.getDate().toString();
-        double price = flight.getPrice();
-        String sql = 
-        """
-        INSERT INTO FLIGHTS (flight_number, destination, origin, airline, date, price)
-        VALUES (?, ?, ?, ?, ?, ?)
-        """;
+        int seatCount = flight.getAvailableSeats();
+        if (seatCount < 0) {
+            throw new IllegalArgumentException("Seat count cannot be negative.");
+        }
 
-        try(Connection conn = DatabaseManager.getInstance().getConnection();
-        PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, flight_number);
-            ps.setString(2, destination);
-            ps.setString(3, origin);
-            ps.setString(4, airline);
-            ps.setString(5, date);
-            ps.setDouble(6, price);
-            ps.setString(7, flight.getTime());
+        String flightSql =
+            """
+            INSERT INTO FLIGHTS (flight_number, destination, origin, airline, date, price, time)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """;
+        String seatSql =
+            """
+            INSERT INTO SEATS (flight_id, seat_number, is_available)
+            VALUES (?, ?, 1)
+            """;
+
+        try (Connection conn = DatabaseManager.getInstance().getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                int flightId;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        flightSql, Statement.RETURN_GENERATED_KEYS)) {
+                    ps.setString(1, flight.getFlightNumber());
+                    ps.setString(2, flight.getDestination());
+                    ps.setString(3, flight.getOrigin());
+                    ps.setString(4, flight.getAirline());
+                    ps.setString(5, flight.getDate().toString());
+                    ps.setDouble(6, flight.getPrice());
+                    ps.setString(7, flight.getTime());
+                    ps.executeUpdate();
+
+                    try (ResultSet keys = ps.getGeneratedKeys()) {
+                        if (!keys.next()) {
+                            throw new SQLException("No flight ID was generated.");
+                        }
+                        flightId = keys.getInt(1);
+                    }
+                }
+
+                try (PreparedStatement ps = conn.prepareStatement(seatSql)) {
+                    for (int seat = 1; seat <= seatCount; seat++) {
+                        ps.setInt(1, flightId);
+                        ps.setInt(2, seat);
+                        ps.addBatch();
+                    }
+                    ps.executeBatch();
+                }
+
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
         } catch (SQLException e) {
-            throw new RuntimeException("Could not add flight", e);
+            String msg = e.getMessage() != null && e.getMessage().contains("UNIQUE")
+                ? "A flight with number " + flight.getFlightNumber() + " already exists."
+                : e.getMessage();
+            throw new RuntimeException(msg, e);
         }
     }
     public void removeFlight(Flight flight) {
@@ -126,22 +162,26 @@ public class FlightData {
     public void updateFlight(Flight flight) {
         String sql = 
         """
-        UPDATE FLIGHTS SET origin = ?, destination = ?, airline = ?, date = ?, price = ?, time = ?
+        UPDATE FLIGHTS
+        SET flight_number = ?, origin = ?, destination = ?, airline = ?, date = ?, price = ?, time = ?
         WHERE flight_id = ?
         """;
         try(Connection conn = DatabaseManager.getInstance().getConnection();
         PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, flight.getFlightId());
-            ps.setString(2, flight.getDestination());
-            ps.setString(3, flight.getOrigin());
+            ps.setString(1, flight.getFlightNumber());
+            ps.setString(2, flight.getOrigin());
+            ps.setString(3, flight.getDestination());
             ps.setString(4, flight.getAirline());
             ps.setString(5, flight.getDate().toString());
             ps.setDouble(6, flight.getPrice());
             ps.setString(7, flight.getTime());
-            ps.executeUpdate();
-        } 
-        catch (SQLException e) {
-            throw new RuntimeException("Could not modify flight", e);
+            ps.setInt(8, flight.getFlightId());
+                
+            if (ps.executeUpdate() != 1) {
+                throw new RuntimeException("No flight with ID " + flight.getFlightId());
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not modify flight: " + e.getMessage(), e);
         }
     }
 }
