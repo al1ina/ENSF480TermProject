@@ -1,5 +1,4 @@
 package src.business;
-
 import java.time.LocalDate;
 
 public class Flight {
@@ -74,6 +73,19 @@ public class Flight {
         return time;
     }
 
+    public void releaseSeat() {
+        availableSeats++;
+    }
+    public boolean hasAvailableSeats() {
+        return availableSeats > 0;
+    }
+    public void reserveSeat() {
+        if (!hasAvailableSeats()) {
+            throw new IllegalStateException("Flight is full");
+        }
+        availableSeats--;
+    }
+
     @Override
     public String toString() {
         return String.format(
@@ -82,4 +94,5 @@ public class Flight {
             date, time, price, availableSeats
         );
     }
+
 }
