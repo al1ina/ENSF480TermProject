@@ -355,6 +355,12 @@ public class ReservationController{
                     newSeatId
                 );
 
+                paymentData.adjustPayment(
+                    conn,
+                    reservationId,
+                    currentFlight.getPrice()
+                );
+
                 reservation.modify(
                     currentFlight.getFlightId(),
                     currentFlight.getDate(),

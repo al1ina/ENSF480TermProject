@@ -7,6 +7,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.UIManager;
 
+import src.business.SystemTimer;
 import src.business.Customer;
 import src.business.FlightAgent;
 import src.business.SystemAdministrator;
@@ -23,6 +24,7 @@ public class MainFrame extends JFrame {
     private final JPanel root = new JPanel(cards);
     private final LoginView loginView;
     private final Session session = new Session();
+    private final SystemTimer systemTimer = new SystemTimer();
     private JPanel homeView;
 
     public static void main(String[] args) {
@@ -44,6 +46,8 @@ public class MainFrame extends JFrame {
         root.add(loginView, LOGIN);
         setContentPane(root);
         cards.show(root, LOGIN);
+
+        systemTimer.start();
     }
 
     private void onLogin(User user) {

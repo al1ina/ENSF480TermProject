@@ -10,6 +10,8 @@ import src.business.Customer;
 import src.business.Flight;
 import src.business.Payment;
 import src.business.Reservation;
+import src.business.PromotionNews;
+import java.util.List;
 
 public class CustomerView extends JPanel {
 
@@ -18,9 +20,11 @@ public class CustomerView extends JPanel {
     private final Session session;
     private final JTabbedPane tabs = new JTabbedPane();
     private final FlightSearchPanel searchPanel;
+    private final Customer customer;
 
     public CustomerView(Customer customer, Session session, Runnable onLogout) {
         this.session = session;
+        this.customer = customer;
 
         setLayout(new BorderLayout());
 
@@ -114,26 +118,74 @@ public class CustomerView extends JPanel {
         }
     }
 
-    /**
-     * Promotion display will be connected to the promotion
-     * business classes during the next implementation phase.
-     */
     private JPanel buildPromotionPanel() {
 
-        JTextArea text = new JTextArea(
-            "Monthly promotion news will appear here."
-        );
+        JTextArea text = new JTextArea();
 
         text.setEditable(false);
         text.setLineWrap(true);
         text.setWrapStyleWord(true);
         text.setFont(text.getFont().deriveFont(14f));
 
-        JPanel panel = new JPanel(new BorderLayout());
+        JPanel panel = new JPanel(new BorderLayout(8, 8));
 
         panel.setBorder(new EmptyBorder(12, 12, 12, 12));
         panel.add(new JScrollPane(text), BorderLayout.CENTER);
 
+        JButton refresh = new JButton("Refresh Promotions");
+
+        refresh.addActionListener(e -> loadPromotions(text));
+
+        panel.add(refresh, BorderLayout.SOUTH);
+
+        tabs.addChangeListener(e -> {
+            if (tabs.getSelectedComponent() == panel) {
+                loadPromotions(text);
+            }
+        });
+
+        loadPromotions(text);
+
         return panel;
     }
+
+    private void loadPromotions(JTextArea text) {
+
+        try {
+
+            List<PromotionNews> promotions = customer.getPromotions();
+
+            if (promotions.isEmpty()) {
+                text.setText("No promotions have been received yet.");
+                return;
+            }
+
+            StringBuilder content = new StringBuilder();
+
+            for (PromotionNews promotion : promotions) {
+
+                content.append(promotion.getTitle())
+                    .append("\n");
+
+                content.append("Month: ")
+                    .append(promotion.getMonth())
+                    .append("\n");
+
+                content.append(promotion.getDetails())
+                    .append("\n\n");
+
+                content.append("------------------------------")
+                    .append("\n\n");
+            }
+
+            text.setText(content.toString());
+            text.setCaretPosition(0);
+
+        } catch (RuntimeException ex) {
+
+            text.setText(
+                "Could not load promotions: " + ex.getMessage());
+        }
+    }
+
 }

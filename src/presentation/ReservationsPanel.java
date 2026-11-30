@@ -17,22 +17,21 @@ public class ReservationsPanel extends JPanel implements ReservationObserver {
     private static final long serialVersionUID = 1L;
 
     private static final String[] COLUMNS = {
-        "Res. ID", "Flight #", "Route", "Date", "Price", "Status"
+            "Res. ID", "Flight #", "Route", "Date", "Price", "Status"
     };
 
     private final Session session;
     private final boolean showAll;
 
-    private final DefaultTableModel model =
-        new DefaultTableModel(COLUMNS, 0) {
+    private final DefaultTableModel model = new DefaultTableModel(COLUMNS, 0) {
 
-            private static final long serialVersionUID = 1L;
+        private static final long serialVersionUID = 1L;
 
-            @Override
-            public boolean isCellEditable(int r, int c) {
-                return false;
-            }
-        };
+        @Override
+        public boolean isCellEditable(int r, int c) {
+            return false;
+        }
+    };
 
     private final JTable table = new JTable(model);
 
@@ -47,8 +46,7 @@ public class ReservationsPanel extends JPanel implements ReservationObserver {
         setBorder(new EmptyBorder(10, 10, 10, 10));
 
         table.setSelectionMode(
-            ListSelectionModel.SINGLE_SELECTION
-        );
+                ListSelectionModel.SINGLE_SELECTION);
 
         table.setAutoCreateRowSorter(true);
         table.setRowHeight(24);
@@ -66,8 +64,7 @@ public class ReservationsPanel extends JPanel implements ReservationObserver {
         refreshButton.addActionListener(e -> refresh());
 
         JPanel buttons = new JPanel(
-            new FlowLayout(FlowLayout.LEFT)
-        );
+                new FlowLayout(FlowLayout.LEFT));
 
         buttons.add(confirmation);
         buttons.add(modify);
@@ -110,8 +107,8 @@ public class ReservationsPanel extends JPanel implements ReservationObserver {
         try {
 
             List<Reservation> updatedRows = showAll
-                ? session.getAllReservations()
-                : session.getMyReservations();
+                    ? session.getAllReservations()
+                    : session.getMyReservations();
 
             List<Object[]> tableRows = new ArrayList<>();
 
@@ -119,14 +116,13 @@ public class ReservationsPanel extends JPanel implements ReservationObserver {
 
                 Flight f = session.getFlight(r);
 
-                tableRows.add(new Object[]{
-                    r.getReservationId(),
-                    f == null ? "?" : f.getFlightNumber(),
-                    f == null ? "?" :
-                        f.getOrigin() + " \u2192 " + f.getDestination(),
-                    r.getReservationDate(),
-                    String.format("$%.2f", r.getPrice()),
-                    r.getStatus() ? "Confirmed" : "Cancelled"
+                tableRows.add(new Object[] {
+                        r.getReservationId(),
+                        f == null ? "?" : f.getFlightNumber(),
+                        f == null ? "?" : f.getOrigin() + " \u2192 " + f.getDestination(),
+                        r.getReservationDate(),
+                        String.format("$%.2f", r.getPrice()),
+                        r.getStatus() ? "Confirmed" : "Cancelled"
                 });
             }
 
@@ -141,9 +137,8 @@ public class ReservationsPanel extends JPanel implements ReservationObserver {
         } catch (IllegalStateException | IllegalArgumentException ex) {
 
             Ui.error(
-                this,
-                "Could not load reservations: " + ex.getMessage()
-            );
+                    this,
+                    "Could not load reservations: " + ex.getMessage());
         }
     }
 
@@ -154,16 +149,14 @@ public class ReservationsPanel extends JPanel implements ReservationObserver {
         if (viewRow < 0) {
 
             Ui.info(
-                this,
-                "Please select a reservation first."
-            );
+                    this,
+                    "Please select a reservation first.");
 
             return null;
         }
 
         return rows.get(
-            table.convertRowIndexToModel(viewRow)
-        );
+                table.convertRowIndexToModel(viewRow));
     }
 
     private void showConfirmation() {
@@ -186,20 +179,18 @@ public class ReservationsPanel extends JPanel implements ReservationObserver {
         if (!r.getStatus()) {
 
             Ui.error(
-                this,
-                "This reservation is not confirmed."
-            );
+                    this,
+                    "This reservation is not confirmed.");
 
             return;
         }
 
         int answer = JOptionPane.showConfirmDialog(
-            this,
-            "Cancel reservation #" + r.getReservationId() + "?",
-            "Cancel Reservation",
-            JOptionPane.YES_NO_OPTION,
-            JOptionPane.WARNING_MESSAGE
-        );
+                this,
+                "Cancel reservation #" + r.getReservationId() + "?",
+                "Cancel Reservation",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
 
         if (answer != JOptionPane.YES_OPTION) {
             return;
@@ -210,10 +201,9 @@ public class ReservationsPanel extends JPanel implements ReservationObserver {
             session.cancel(r);
 
             Ui.info(
-                this,
-                "Reservation #" + r.getReservationId()
-                    + " has been cancelled."
-            );
+                    this,
+                    "Reservation #" + r.getReservationId()
+                            + " has been cancelled.");
 
         } catch (IllegalStateException | IllegalArgumentException ex) {
 
@@ -232,9 +222,8 @@ public class ReservationsPanel extends JPanel implements ReservationObserver {
         if (!r.getStatus()) {
 
             Ui.error(
-                this,
-                "Only confirmed reservations can be modified."
-            );
+                    this,
+                    "Only confirmed reservations can be modified.");
 
             return;
         }
@@ -242,24 +231,21 @@ public class ReservationsPanel extends JPanel implements ReservationObserver {
         Flight[] chosen = new Flight[1];
 
         JDialog dialog = new JDialog(
-            SwingUtilities.getWindowAncestor(this),
-            "Modify Reservation #" + r.getReservationId()
-                + " - choose a new flight",
-            Dialog.ModalityType.APPLICATION_MODAL
-        );
+                SwingUtilities.getWindowAncestor(this),
+                "Modify Reservation #" + r.getReservationId()
+                        + " - choose a new flight",
+                Dialog.ModalityType.APPLICATION_MODAL);
 
         dialog.setDefaultCloseOperation(
-            WindowConstants.DISPOSE_ON_CLOSE
-        );
+                WindowConstants.DISPOSE_ON_CLOSE);
 
         dialog.setContentPane(
-            new FlightSearchPanel("Select New Flight", flight -> {
+                new FlightSearchPanel("Select New Flight", flight -> {
 
-                chosen[0] = flight;
+                    chosen[0] = flight;
 
-                dialog.dispose();
-            })
-        );
+                    dialog.dispose();
+                }));
 
         dialog.setSize(950, 480);
         dialog.setLocationRelativeTo(this);
@@ -271,24 +257,28 @@ public class ReservationsPanel extends JPanel implements ReservationObserver {
 
         try {
 
-            // Prevent unhandled additional charges or refunds
-            if (Math.abs(chosen[0].getPrice() - r.getPrice()) > 0.001) {
-
-                Ui.error(
+            int confirm = JOptionPane.showConfirmDialog(
                     this,
-                    "Please select a flight with the same price. "
-                    + "Payment adjustments are not currently supported."
-                );
+                    String.format(
+                            "Current flight price: $%.2f%n"
+                                    + "New flight price: $%.2f%n%n"
+                                    + "Any outstanding fare difference will be "
+                                    + "adjusted automatically (simulated).%n"
+                                    + "Continue with modification?",
+                            r.getPrice(),
+                            chosen[0].getPrice()),
+                    "Confirm Modification",
+                    JOptionPane.YES_NO_OPTION);
 
+            if (confirm != JOptionPane.YES_OPTION) {
                 return;
             }
 
             // Select an available seat on the new flight
             Integer newSeatNumber = SeatSelectionDialog.show(
-                this,
-                session,
-                chosen[0]
-            );
+                    this,
+                    session,
+                    chosen[0]);
 
             if (newSeatNumber == null) {
                 return;
@@ -296,23 +286,20 @@ public class ReservationsPanel extends JPanel implements ReservationObserver {
 
             // Persist the reservation modification
             session.modify(
-                r,
-                chosen[0],
-                newSeatNumber
-            );
+                    r,
+                    chosen[0],
+                    newSeatNumber);
 
             Ui.info(
-                this,
-                "Reservation #" + r.getReservationId()
-                    + " has been updated."
-                    + "\nFlight: " + chosen[0].getFlightNumber()
-                    + "\nDate: " + chosen[0].getDate()
-                    + "\nSeat: " + newSeatNumber
-                    + String.format(
-                        "%nPrice: $%.2f",
-                        chosen[0].getPrice()
-                    )
-            );
+                    this,
+                    "Reservation #" + r.getReservationId()
+                            + " has been updated."
+                            + "\nFlight: " + chosen[0].getFlightNumber()
+                            + "\nDate: " + chosen[0].getDate()
+                            + "\nSeat: " + newSeatNumber
+                            + String.format(
+                                    "%nPrice: $%.2f",
+                                    chosen[0].getPrice()));
 
         } catch (IllegalStateException | IllegalArgumentException ex) {
 
