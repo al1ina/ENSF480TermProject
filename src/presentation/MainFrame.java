@@ -2,21 +2,20 @@ package src.presentation;
 
 import java.awt.CardLayout;
 import java.awt.EventQueue;
-
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.UIManager;
-
-import src.business.SystemTimer;
 import src.business.Customer;
 import src.business.FlightAgent;
 import src.business.SystemAdministrator;
+import src.business.SystemTimer;
 import src.business.User;
 
 /** Application window. Swaps between the login screen and the view for the user's role. */
 public class MainFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
+    private static final String ROLE_SELECTION = "roleSelection";
     private static final String LOGIN = "login";
     private static final String HOME = "home";
 
@@ -42,12 +41,26 @@ public class MainFrame extends JFrame {
         setSize(1000, 650);
         setLocationRelativeTo(null);
 
-        loginView = new LoginView(this::onLogin);
+        loginView = new LoginView(this::onLogin, this::showRoleSelection);
+        RoleSelectionView roleSelectionView = new RoleSelectionView(this::showLogin);
+        root.add(roleSelectionView, ROLE_SELECTION);
         root.add(loginView, LOGIN);
         setContentPane(root);
-        cards.show(root, LOGIN);
+        showRoleSelection();
 
         systemTimer.start();
+    }
+
+    private void showLogin(Class<? extends User> role) {
+        loginView.setRole(role);
+        cards.show(root, LOGIN);
+        loginView.focusLogin();
+    }
+
+    private void showRoleSelection() {
+        loginView.clear();
+        cards.show(root, ROLE_SELECTION);
+        getRootPane().setDefaultButton(null);
     }
 
     private void onLogin(User user) {
@@ -66,17 +79,17 @@ public class MainFrame extends JFrame {
 
         root.add(homeView, HOME);
         cards.show(root, HOME);
+        getRootPane().setDefaultButton(null);
     }
 
     private void logout() {
         session.getCurrentUser().logout();
         session.setCurrentUser(null);
-        cards.show(root, LOGIN);
+        showRoleSelection();
         if (homeView != null) {
-            root.remove(homeView);   // also detaches its reservation observers
+            root.remove(homeView);
             homeView = null;
         }
-        loginView.clear();
         root.revalidate();
         root.repaint();
     }
